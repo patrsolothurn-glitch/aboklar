@@ -1,0 +1,39 @@
+name: Keepalive — Renewal Reminders
+
+# GitHub desativa automaticamente um workflow agendado num repo público
+# quando não há atividade no repositório há 60 dias (documentado em
+# https://github.com/github/docs/blob/main/data/reusables/actions/scheduled-workflows-disabled.md).
+# Este workflow, por si, não conta como "atividade" — só garante, de forma
+# direta e documentada, que o renewal-reminders.yml volta a ficar ativo
+# chamando a própria API de "enable" do GitHub todos os meses, bem abaixo
+# do limite de 60 dias. Não toca em dados de utilizadores nem no Supabase.
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'   # dia 1 de cada mês, 09:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+
+jobs:
+  reenable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mostrar estado atual do renewal-reminders.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/workflows/renewal-reminders.yml --jq '"estado antes: " + .state'
+
+      - name: Reativar o renewal-reminders.yml (sem efeito se já estiver ativo)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X PUT repos/${{ github.repository }}/actions/workflows/renewal-reminders.yml/enable
+
+      - name: Confirmar estado depois do enable
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/workflows/renewal-reminders.yml --jq '"estado depois: " + .state'
