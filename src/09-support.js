@@ -127,16 +127,74 @@ async function renderAdminSupport() {
 
 function setAdminTab(tab) { ADMIN_TAB = tab; renderAdminSupport(); }
 
+let ADMIN_STATS_UPDATED_AT = null;
+
+function fmtHHMM(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+function renderInsightsHtml(ins) {
+  const usersTotal = ins.users_total || 0;
+  const usersWithData = ins.users_with_data || 0;
+  const usersActive30d = ins.users_active_30d || 0;
+  const usersWithoutData = Math.max(usersTotal - usersWithData, 0);
+  const pct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
+
+  const activation = `
+    <div class="card" style="padding:14px;margin-bottom:12px">
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_activation')}</div>
+      <div style="margin-bottom:6px">${usersWithData} ${t('admin_of')} ${usersTotal} ${t('admin_users_with_data')} (${pct(usersWithData, usersTotal)}%)</div>
+      <div>${usersActive30d} ${t('admin_active_30d')} (${pct(usersActive30d, usersTotal)}%)</div>
+      ${usersWithoutData > 0 ? `<div class="muted" style="margin-top:8px;color:var(--err)">⚠️ ${usersWithoutData} ${t('admin_users_no_data_warn')}</div>` : ''}
+    </div>`;
+
+  const weekly = ins.weekly_signups || [];
+  const maxWeek = Math.max(1, ...weekly.map(w => Number(w.count) || 0));
+  const growthBars = weekly.length ? weekly.map(w => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span style="font-size:.7rem;color:var(--muted);width:76px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(String(w.week ?? '—'))}</span>
+      <div style="flex:1;background:var(--bg);border-radius:4px;overflow:hidden;height:14px">
+        <div style="width:${Math.round(((Number(w.count) || 0) / maxWeek) * 100)}%;background:var(--acc);height:100%"></div>
+      </div>
+      <span style="font-size:.7rem;width:24px;text-align:right;flex-shrink:0">${Number(w.count) || 0}</span>
+    </div>`).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_data')}</p>`;
+
+  const growth = `
+    <div class="card" style="padding:14px;margin-bottom:12px">
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_growth')}</div>
+      ${growthBars}
+    </div>`;
+
+  const miniList = (items, render) => (items && items.length) ? items.map(render).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_data')}</p>`;
+  const usage = `
+    <div class="card" style="padding:14px;margin-bottom:12px">
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_usage')}</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">${t('admin_top_categories')}</div>
+      ${miniList(ins.top_categories, c => `<div class="detail-row"><span>${escapeHtml(c.category || '—')}</span><b>${Number(c.count) || 0}</b></div>`)}
+      <div style="font-size:.72rem;color:var(--muted);margin:10px 0 4px">${t('admin_top_names')}</div>
+      ${miniList(ins.top_names, n => `<div class="detail-row"><span>${escapeHtml(n.name || '—')}</span><b>${Number(n.count) || 0} · ${Number(n.users) || 0} ${t('admin_distinct_users')}</b></div>`)}
+      <div style="font-size:.72rem;color:var(--muted);margin:10px 0 4px">${t('admin_by_cycle')}</div>
+      ${miniList(ins.by_cycle, c => `<div class="detail-row"><span>${escapeHtml(c.cycle || '—')}</span><b>${Number(c.count) || 0}</b></div>`)}
+    </div>`;
+
+  const support = `
+    <div class="card" style="padding:14px;margin-bottom:12px">
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_support_14d')}</div>
+      ${miniList(ins.support_daily, d => `<div class="detail-row"><span>${escapeHtml(String(d.day ?? '—'))}</span><b>${Number(d.questions) || 0} ${t('admin_questions')} · ${Number(d.users) || 0} ${t('admin_distinct_users')}</b></div>`)}
+    </div>`;
+
+  return activation + growth + usage + support;
+}
+
 async function loadAdminStats() {
   const box = document.getElementById('admin-content');
   if (!box) return;
-  box.innerHTML = `<p class="muted">A carregar estatísticas…</p>`;
-  const [statsRes, usersRes] = await Promise.all([
+  box.innerHTML = `<p class="muted">${t('admin_loading')}</p>`;
+  const [statsRes, usersRes, insightsRes] = await Promise.all([
     sb.rpc('get_admin_stats'),
-    sb.rpc('get_user_list')
+    sb.rpc('get_user_list'),
+    sb.rpc('get_admin_insights')
   ]);
   if (statsRes.error || !statsRes.data) {
-    box.innerHTML = `<p class="muted" style="color:var(--err)">Erro: ${statsRes.error?.message || 'sem dados'}</p>`;
+    box.innerHTML = `<p class="muted" style="color:var(--err)">Erro: ${escapeHtml((statsRes.error && statsRes.error.message) || 'sem dados')}</p>`;
     return;
   }
   const s = { ...statsRes.data, users: (usersRes.data || []).sort((a,b) => (b.is_admin||0)-(a.is_admin||0) || (a.created_at||'z').localeCompare(b.created_at||'z')) };
@@ -172,7 +230,17 @@ async function loadAdminStats() {
       <div style="font-size:1.5rem;font-weight:700;color:var(--acc);line-height:1">${val}</div>
       <div style="font-size:.65rem;color:var(--muted);margin-top:4px">${icon} ${label}</div>
     </div>`;
+  const insightsHtml = insightsRes.error
+    ? `<p class="muted" style="color:var(--err)">Erro: ${escapeHtml(insightsRes.error.message || 'sem dados')}</p>`
+    : renderInsightsHtml(insightsRes.data || {});
+
+  ADMIN_STATS_UPDATED_AT = new Date();
   box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:.7rem;color:var(--muted)">${t('admin_updated_at')} ${fmtHHMM(ADMIN_STATS_UPDATED_AT)}</span>
+      <button class="btn-secondary" style="padding:6px 12px;font-size:.8rem;min-width:unset;margin:0" onclick="loadAdminStats()">🔄 ${t('admin_refresh')}</button>
+    </div>
+    ${insightsHtml}
     <div style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Utilizadores</div>
     ${s.users && s.users.length ? s.users.map(userCard).join('') : '<p class="muted">—</p>'}
     <div style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 10px">Totais</div>
