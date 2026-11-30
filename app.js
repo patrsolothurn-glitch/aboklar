@@ -1,4 +1,4 @@
-// AboKlar — build 77 — 2026-11-30T21:35:38.018Z
+// AboKlar — build 78 — 2026-11-30T21:39:04.324Z
 
 // ===== 00-config.js =====
 // Config Supabase (anon key é pública por design; segurança vem do RLS)
@@ -208,6 +208,11 @@ const I18N = {
     admin_questions: 'perguntas',
     admin_updated_at: 'Atualizado às',
     admin_refresh: 'Atualizar',
+    unit_month: '/ mês',
+    unit_year: '/ ano',
+    admin_ref_amount: 'ref.',
+    admin_limit_amount: 'limite',
+    admin_est_total: 'estimativa',
     help_intro: 'Como funciona o AboKlar, passo a passo.',
     help_subs_title: '📋 Subscrições',
     help_subs_steps: [
@@ -426,6 +431,11 @@ const I18N = {
     admin_questions: 'Fragen',
     admin_updated_at: 'Aktualisiert um',
     admin_refresh: 'Aktualisieren',
+    unit_month: '/ Monat',
+    unit_year: '/ Jahr',
+    admin_ref_amount: 'Ref.',
+    admin_limit_amount: 'Limit',
+    admin_est_total: 'Schätzung',
     help_intro: 'So funktioniert AboKlar, Schritt für Schritt.',
     help_subs_title: '📋 Abos',
     help_subs_steps: [
@@ -644,6 +654,11 @@ const I18N = {
     admin_questions: 'questions',
     admin_updated_at: 'Mis à jour à',
     admin_refresh: 'Actualiser',
+    unit_month: '/ mois',
+    unit_year: '/ an',
+    admin_ref_amount: 'réf.',
+    admin_limit_amount: 'limite',
+    admin_est_total: 'estimation',
     help_intro: 'Comment fonctionne AboKlar, étape par étape.',
     help_subs_title: '📋 Abonnements',
     help_subs_steps: [
@@ -862,6 +877,11 @@ const I18N = {
     admin_questions: 'domande',
     admin_updated_at: 'Aggiornato alle',
     admin_refresh: 'Aggiorna',
+    unit_month: '/ mese',
+    unit_year: '/ anno',
+    admin_ref_amount: 'rif.',
+    admin_limit_amount: 'limite',
+    admin_est_total: 'stima',
     help_intro: 'Come funziona AboKlar, passo dopo passo.',
     help_subs_title: '📋 Abbonamenti',
     help_subs_steps: [
@@ -1080,6 +1100,11 @@ const I18N = {
     admin_questions: 'questions',
     admin_updated_at: 'Updated at',
     admin_refresh: 'Refresh',
+    unit_month: '/ month',
+    unit_year: '/ year',
+    admin_ref_amount: 'ref.',
+    admin_limit_amount: 'limit',
+    admin_est_total: 'estimate',
     help_intro: 'How AboKlar works, step by step.',
     help_subs_title: '📋 Subscriptions',
     help_subs_steps: [
@@ -3220,6 +3245,13 @@ async function loadAdminStats() {
   `;
 }
 
+// Formata com 2 casas e separador de milhares (apóstrofo, convenção suíça — a app é aboklar.ch).
+// fmtMoney() de 04-subs.js não tem separador de milhares; este helper é só para o Painel Admin.
+function fmtMoneySep(v, cur) {
+  if (v == null || isNaN(Number(v))) return '—';
+  return Number(v).toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
+}
+
 function renderUserDetailHtml(data) {
   const subs = (data && data.subscriptions) || [];
   const bills = (data && data.bills) || [];
@@ -3229,11 +3261,14 @@ function renderUserDetailHtml(data) {
   const subRow = s => {
     const nr = nextRenewal(s);
     const cycle = s.billing_cycle === 'yearly' ? t('yearly') : t('monthly');
+    const unit = s.billing_cycle === 'yearly' ? t('unit_year') : t('unit_month');
+    const valueTxt = s.amount == null ? '—' : `${fmtMoneySep(s.amount, s.currency || '')} ${unit}`;
     return `
       <div class="row-card" style="padding:10px 12px">
         <div class="row-main">
           <span class="row-name"><span class="dot ${s.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(s.name || '?')}</span>
           <span class="row-cat">${[escapeHtml(s.category || ''), cycle, s.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(s.created_at)}</span>
+          <span class="row-cat">${valueTxt}</span>
           <span class="row-cat">${nr ? `${fmtDate(nr.date)} (${t('in_days')} ${nr.days}d)` : '—'}</span>
         </div>
       </div>`;
@@ -3242,19 +3277,37 @@ function renderUserDetailHtml(data) {
   const billRow = b => {
     const nd = nextBillDue(b);
     const per = perLbl[b.periodicity] || t('monthly');
+    const refTxt = `${t('admin_ref_amount')} ${fmtMoneySep(b.reference_amount, b.currency || '')}`;
+    const limitTxt = b.limit_amount != null ? ` · ${t('admin_limit_amount')} ${fmtMoneySep(b.limit_amount, b.currency || '')}` : '';
     return `
       <div class="row-card" style="padding:10px 12px">
         <div class="row-main">
           <span class="row-name"><span class="dot ${b.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(b.name || '?')}</span>
           <span class="row-cat">${[escapeHtml(b.category || ''), per, b.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(b.created_at)}</span>
+          <span class="row-cat">${refTxt}${limitTxt}</span>
           <span class="row-cat">${nd ? `${fmtDate(nd.date)} (${t('in_days')} ${nd.days}d)` : '—'}</span>
         </div>
       </div>`;
   };
 
+  // Estimativa mensal das subscrições ativas (anual ÷ 12), por moeda — nunca soma moedas diferentes.
+  const totalsByCur = {};
+  for (const s of subs) {
+    if (!s.active) continue;
+    const amt = Number(s.amount);
+    if (isNaN(amt)) continue;
+    const monthly = s.billing_cycle === 'yearly' ? amt / 12 : amt;
+    const cur = s.currency || '?';
+    totalsByCur[cur] = (totalsByCur[cur] || 0) + monthly;
+  }
+  const estTxt = Object.keys(totalsByCur).length
+    ? `<div class="muted" style="font-size:.75rem;margin:-2px 0 8px">${t('admin_est_total')}: ${Object.entries(totalsByCur).map(([c, v]) => `${fmtMoneySep(v, c)} ${t('unit_month')}`).join(' · ')}</div>`
+    : '';
+
   return `
     <div style="border-top:1px dashed var(--border);padding-top:10px">
       <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">📋 ${t('subs')}</div>
+      ${estTxt}
       ${subs.length ? subs.map(subRow).join('') : `<p class="muted" style="font-size:.8rem;margin:0 0 10px">${t('admin_no_subs')}</p>`}
       <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">🧾 ${t('bills')}</div>
       ${bills.length ? bills.map(billRow).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_bills')}</p>`}

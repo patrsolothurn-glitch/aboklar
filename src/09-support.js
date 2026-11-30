@@ -256,6 +256,13 @@ async function loadAdminStats() {
   `;
 }
 
+// Formata com 2 casas e separador de milhares (apóstrofo, convenção suíça — a app é aboklar.ch).
+// fmtMoney() de 04-subs.js não tem separador de milhares; este helper é só para o Painel Admin.
+function fmtMoneySep(v, cur) {
+  if (v == null || isNaN(Number(v))) return '—';
+  return Number(v).toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
+}
+
 function renderUserDetailHtml(data) {
   const subs = (data && data.subscriptions) || [];
   const bills = (data && data.bills) || [];
@@ -265,11 +272,14 @@ function renderUserDetailHtml(data) {
   const subRow = s => {
     const nr = nextRenewal(s);
     const cycle = s.billing_cycle === 'yearly' ? t('yearly') : t('monthly');
+    const unit = s.billing_cycle === 'yearly' ? t('unit_year') : t('unit_month');
+    const valueTxt = s.amount == null ? '—' : `${fmtMoneySep(s.amount, s.currency || '')} ${unit}`;
     return `
       <div class="row-card" style="padding:10px 12px">
         <div class="row-main">
           <span class="row-name"><span class="dot ${s.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(s.name || '?')}</span>
           <span class="row-cat">${[escapeHtml(s.category || ''), cycle, s.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(s.created_at)}</span>
+          <span class="row-cat">${valueTxt}</span>
           <span class="row-cat">${nr ? `${fmtDate(nr.date)} (${t('in_days')} ${nr.days}d)` : '—'}</span>
         </div>
       </div>`;
@@ -278,19 +288,37 @@ function renderUserDetailHtml(data) {
   const billRow = b => {
     const nd = nextBillDue(b);
     const per = perLbl[b.periodicity] || t('monthly');
+    const refTxt = `${t('admin_ref_amount')} ${fmtMoneySep(b.reference_amount, b.currency || '')}`;
+    const limitTxt = b.limit_amount != null ? ` · ${t('admin_limit_amount')} ${fmtMoneySep(b.limit_amount, b.currency || '')}` : '';
     return `
       <div class="row-card" style="padding:10px 12px">
         <div class="row-main">
           <span class="row-name"><span class="dot ${b.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(b.name || '?')}</span>
           <span class="row-cat">${[escapeHtml(b.category || ''), per, b.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(b.created_at)}</span>
+          <span class="row-cat">${refTxt}${limitTxt}</span>
           <span class="row-cat">${nd ? `${fmtDate(nd.date)} (${t('in_days')} ${nd.days}d)` : '—'}</span>
         </div>
       </div>`;
   };
 
+  // Estimativa mensal das subscrições ativas (anual ÷ 12), por moeda — nunca soma moedas diferentes.
+  const totalsByCur = {};
+  for (const s of subs) {
+    if (!s.active) continue;
+    const amt = Number(s.amount);
+    if (isNaN(amt)) continue;
+    const monthly = s.billing_cycle === 'yearly' ? amt / 12 : amt;
+    const cur = s.currency || '?';
+    totalsByCur[cur] = (totalsByCur[cur] || 0) + monthly;
+  }
+  const estTxt = Object.keys(totalsByCur).length
+    ? `<div class="muted" style="font-size:.75rem;margin:-2px 0 8px">${t('admin_est_total')}: ${Object.entries(totalsByCur).map(([c, v]) => `${fmtMoneySep(v, c)} ${t('unit_month')}`).join(' · ')}</div>`
+    : '';
+
   return `
     <div style="border-top:1px dashed var(--border);padding-top:10px">
       <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">📋 ${t('subs')}</div>
+      ${estTxt}
       ${subs.length ? subs.map(subRow).join('') : `<p class="muted" style="font-size:.8rem;margin:0 0 10px">${t('admin_no_subs')}</p>`}
       <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">🧾 ${t('bills')}</div>
       ${bills.length ? bills.map(billRow).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_bills')}</p>`}
