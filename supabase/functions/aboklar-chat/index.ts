@@ -66,6 +66,20 @@ await fetch(SUPA_URL+'/rest/v1/support_chats?session_id=eq.'+encodeURIComponent(
 return new Response(JSON.stringify({ok:true}),{headers:{...C,'Content-Type':'application/json'}})
 }
 
+if(req.method==='DELETE'&&url.searchParams.get('delete_session')!==null){
+if(!SRK||!SUPA_URL)return new Response(JSON.stringify({error:'sem configuracao de base de dados'}),{status:500,headers:{...C,'Content-Type':'application/json'}})
+const caller=await getUser(req.headers.get('Authorization')||'',SRK,SUPA_URL)
+if(!caller)return new Response(JSON.stringify({error:'nao autenticado'}),{status:401,headers:{...C,'Content-Type':'application/json'}})
+if(!await isAdmin(caller.id,SRK,SUPA_URL))return new Response(JSON.stringify({error:'sem permissao'}),{status:403,headers:{...C,'Content-Type':'application/json'}})
+const sessionId=(url.searchParams.get('delete_session')||'').trim()
+if(!sessionId)return new Response(JSON.stringify({error:'sem session_id'}),{status:400,headers:{...C,'Content-Type':'application/json'}})
+const delR=await fetch(SUPA_URL+'/rest/v1/support_chats?session_id=eq.'+encodeURIComponent(sessionId),{method:'DELETE',headers:{apikey:SRK,Authorization:'Bearer '+SRK,Prefer:'return=representation'}})
+let delRows=[]
+try{delRows=await delR.json()}catch(_e){delRows=[]}
+if(!delR.ok)return new Response(JSON.stringify({error:true,code:delR.status,message:'falha ao apagar'}),{status:200,headers:{...C,'Content-Type':'application/json'}})
+return new Response(JSON.stringify({ok:true,deleted:Array.isArray(delRows)?delRows.length:0}),{headers:{...C,'Content-Type':'application/json'}})
+}
+
 if(!KEY)return new Response(JSON.stringify({error:'sem chave'}),{status:500,headers:{...C,'Content-Type':'application/json'}})
 try{
 const body=await req.json()
