@@ -1,4 +1,4 @@
-// AboKlar — build 75 — 2026-10-08T14:03:52.694Z
+// AboKlar — build 76 — 2026-11-30T21:26:21.253Z
 
 // ===== 00-config.js =====
 // Config Supabase (anon key é pública por design; segurança vem do RLS)
@@ -186,6 +186,12 @@ const I18N = {
     admin_unread: 'Não lidas',
     admin_all: 'Todas',
     mark_read: 'Marcar como lida',
+    admin_detail_btn: 'Ver detalhe',
+    admin_detail_hide: 'Esconder detalhe',
+    admin_loading: 'A carregar…',
+    admin_added_on: 'Adicionada em',
+    admin_no_subs: 'Sem subscrições',
+    admin_no_bills: 'Sem faturas',
     help_intro: 'Como funciona o AboKlar, passo a passo.',
     help_subs_title: '📋 Subscrições',
     help_subs_steps: [
@@ -382,6 +388,12 @@ const I18N = {
     admin_unread: 'Ungelesen',
     admin_all: 'Alle',
     mark_read: 'Als gelesen markieren',
+    admin_detail_btn: 'Details anzeigen',
+    admin_detail_hide: 'Details ausblenden',
+    admin_loading: 'Wird geladen…',
+    admin_added_on: 'Hinzugefügt am',
+    admin_no_subs: 'Keine Abos',
+    admin_no_bills: 'Keine Rechnungen',
     help_intro: 'So funktioniert AboKlar, Schritt für Schritt.',
     help_subs_title: '📋 Abos',
     help_subs_steps: [
@@ -578,6 +590,12 @@ const I18N = {
     admin_unread: 'Non lus',
     admin_all: 'Tous',
     mark_read: 'Marquer comme lu',
+    admin_detail_btn: 'Voir le détail',
+    admin_detail_hide: 'Masquer le détail',
+    admin_loading: 'Chargement…',
+    admin_added_on: 'Ajouté le',
+    admin_no_subs: 'Aucun abonnement',
+    admin_no_bills: 'Aucune facture',
     help_intro: 'Comment fonctionne AboKlar, étape par étape.',
     help_subs_title: '📋 Abonnements',
     help_subs_steps: [
@@ -774,6 +792,12 @@ const I18N = {
     admin_unread: 'Non letti',
     admin_all: 'Tutti',
     mark_read: 'Segna come letto',
+    admin_detail_btn: 'Vedi dettaglio',
+    admin_detail_hide: 'Nascondi dettaglio',
+    admin_loading: 'Caricamento…',
+    admin_added_on: 'Aggiunta il',
+    admin_no_subs: 'Nessun abbonamento',
+    admin_no_bills: 'Nessuna fattura',
     help_intro: 'Come funziona AboKlar, passo dopo passo.',
     help_subs_title: '📋 Abbonamenti',
     help_subs_steps: [
@@ -970,6 +994,12 @@ const I18N = {
     admin_unread: 'Unread',
     admin_all: 'All',
     mark_read: 'Mark as read',
+    admin_detail_btn: 'View details',
+    admin_detail_hide: 'Hide details',
+    admin_loading: 'Loading…',
+    admin_added_on: 'Added on',
+    admin_no_subs: 'No subscriptions',
+    admin_no_bills: 'No bills',
     help_intro: 'How AboKlar works, step by step.',
     help_subs_title: '📋 Subscriptions',
     help_subs_steps: [
@@ -2964,6 +2994,8 @@ async function sendChatMsg() {
 // ---- painel admin (só para is_admin) ----
 let ADMIN_FILTER = 'unread';
 let ADMIN_TAB = 'chats';
+let USER_DETAILS = {};      // id -> { subscriptions, bills } já recebido da RPC
+let USER_DETAIL_OPEN = {};  // id -> true enquanto o detalhe está expandido
 
 async function renderAdminSupport() {
   sectionShell(t('admin_support'), `
@@ -3003,10 +3035,10 @@ async function loadAdminStats() {
   const userCard = u => `
     <div class="card" style="padding:16px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-        <div style="width:38px;height:38px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#000;flex-shrink:0">${(u.display_name || '?')[0].toUpperCase()}</div>
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#000;flex-shrink:0">${escapeHtml((u.display_name || '?')[0].toUpperCase())}</div>
         <div style="min-width:0">
-          <div style="font-weight:600;font-size:.95rem">${u.display_name || '—'}</div>
-          <div style="font-size:.78rem;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.email || '—'}</div>
+          <div style="font-weight:600;font-size:.95rem">${escapeHtml(u.display_name || '—')}</div>
+          <div style="font-size:.78rem;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.email || '—')}</div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
@@ -3015,6 +3047,9 @@ async function loadAdminStats() {
         ${badge('📋', u.sub_count || 0, 'Subscrições')}
         ${badge('🧾', u.bill_count || 0, 'Faturas')}
       </div>
+      ${u.id ? `
+      <button class="btn-secondary" id="detail-btn-${u.id}" style="width:100%;margin-top:10px" onclick="toggleUserDetail('${u.id}')">${t('admin_detail_btn')}</button>
+      <div id="detail-${u.id}" style="display:none;margin-top:10px"></div>` : ''}
     </div>`;
   const statBlock = (icon, val, label) => `
     <div style="text-align:center;padding:12px 8px">
@@ -3035,6 +3070,80 @@ async function loadAdminStats() {
       ${statBlock('📅', s.new_30d, 'Novos 30 dias')}
     </div>
   `;
+}
+
+function renderUserDetailHtml(data) {
+  const subs = (data && data.subscriptions) || [];
+  const bills = (data && data.bills) || [];
+  const addedOn = iso => iso ? ` · ${t('admin_added_on')} ${fmtDate(iso)}` : '';
+  const perLbl = { quarterly: t('per_quarterly'), halfyear: t('per_halfyear'), yearly: t('yearly'), once: t('per_once') };
+
+  const subRow = s => {
+    const nr = nextRenewal(s);
+    const cycle = s.billing_cycle === 'yearly' ? t('yearly') : t('monthly');
+    return `
+      <div class="row-card" style="padding:10px 12px">
+        <div class="row-main">
+          <span class="row-name"><span class="dot ${s.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(s.name || '?')}</span>
+          <span class="row-cat">${[escapeHtml(s.category || ''), cycle, s.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(s.created_at)}</span>
+          <span class="row-cat">${nr ? `${fmtDate(nr.date)} (${t('in_days')} ${nr.days}d)` : '—'}</span>
+        </div>
+      </div>`;
+  };
+
+  const billRow = b => {
+    const nd = nextBillDue(b);
+    const per = perLbl[b.periodicity] || t('monthly');
+    return `
+      <div class="row-card" style="padding:10px 12px">
+        <div class="row-main">
+          <span class="row-name"><span class="dot ${b.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(b.name || '?')}</span>
+          <span class="row-cat">${[escapeHtml(b.category || ''), per, b.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(b.created_at)}</span>
+          <span class="row-cat">${nd ? `${fmtDate(nd.date)} (${t('in_days')} ${nd.days}d)` : '—'}</span>
+        </div>
+      </div>`;
+  };
+
+  return `
+    <div style="border-top:1px dashed var(--border);padding-top:10px">
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">📋 ${t('subs')}</div>
+      ${subs.length ? subs.map(subRow).join('') : `<p class="muted" style="font-size:.8rem;margin:0 0 10px">${t('admin_no_subs')}</p>`}
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">🧾 ${t('bills')}</div>
+      ${bills.length ? bills.map(billRow).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_bills')}</p>`}
+    </div>`;
+}
+
+async function toggleUserDetail(id) {
+  const box = document.getElementById('detail-' + id);
+  const btn = document.getElementById('detail-btn-' + id);
+  if (!box) return;
+
+  if (USER_DETAIL_OPEN[id]) {
+    USER_DETAIL_OPEN[id] = false;
+    box.style.display = 'none';
+    box.innerHTML = '';
+    if (btn) btn.textContent = t('admin_detail_btn');
+    return;
+  }
+
+  USER_DETAIL_OPEN[id] = true;
+  box.style.display = 'block';
+  if (btn) btn.textContent = t('admin_detail_hide');
+
+  if (USER_DETAILS[id]) {
+    box.innerHTML = renderUserDetailHtml(USER_DETAILS[id]);
+    return;
+  }
+
+  box.innerHTML = `<p class="muted" style="font-size:.85rem">${t('admin_loading')}</p>`;
+  const { data, error } = await sb.rpc('get_user_details', { p_user_id: id });
+  if (!USER_DETAIL_OPEN[id]) return; // utilizador fechou entretanto
+  if (error || !data) {
+    box.innerHTML = `<p class="muted" style="color:var(--err);font-size:.85rem">Erro: ${escapeHtml((error && error.message) || 'sem dados')}</p>`;
+    return;
+  }
+  USER_DETAILS[id] = data;
+  box.innerHTML = renderUserDetailHtml(data);
 }
 
 function renderAdminChatsPanel() {
