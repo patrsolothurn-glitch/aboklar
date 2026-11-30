@@ -1,4 +1,4 @@
-// AboKlar — build 78 — 2026-11-30T21:39:04.324Z
+// AboKlar — build 79 — 2026-11-30T21:50:59.153Z
 
 // ===== 00-config.js =====
 // Config Supabase (anon key é pública por design; segurança vem do RLS)
@@ -213,6 +213,25 @@ const I18N = {
     admin_ref_amount: 'ref.',
     admin_limit_amount: 'limite',
     admin_est_total: 'estimativa',
+    admin_strip_users: 'Utilizadores',
+    admin_strip_withdata: 'Com dados',
+    admin_strip_active30: 'Ativos 30d',
+    admin_no_category: 'Sem categoria',
+    admin_growth_empty: 'Sem registos nas últimas 8 semanas',
+    admin_see_more: 'Ver mais',
+    admin_see_less: 'Ver menos',
+    admin_filter_all: 'Todos',
+    admin_filter_admin: 'Admin',
+    admin_sort_recent: 'Mais recentes',
+    admin_sort_subs: 'Mais subscrições',
+    admin_search_ph: 'Pesquisar nome ou email',
+    admin_no_results: 'Sem resultados',
+    admin_reg: 'Registo',
+    admin_lang_cur: 'Idioma · Moeda',
+    word_subscription_one: 'subscrição',
+    word_subscription_other: 'subscrições',
+    word_user_one: 'utilizador',
+    word_user_other: 'utilizadores',
     help_intro: 'Como funciona o AboKlar, passo a passo.',
     help_subs_title: '📋 Subscrições',
     help_subs_steps: [
@@ -436,6 +455,25 @@ const I18N = {
     admin_ref_amount: 'Ref.',
     admin_limit_amount: 'Limit',
     admin_est_total: 'Schätzung',
+    admin_strip_users: 'Nutzer',
+    admin_strip_withdata: 'Mit Daten',
+    admin_strip_active30: 'Aktiv 30T',
+    admin_no_category: 'Keine Kategorie',
+    admin_growth_empty: 'Keine Registrierungen in den letzten 8 Wochen',
+    admin_see_more: 'Mehr anzeigen',
+    admin_see_less: 'Weniger anzeigen',
+    admin_filter_all: 'Alle',
+    admin_filter_admin: 'Admin',
+    admin_sort_recent: 'Neueste',
+    admin_sort_subs: 'Meiste Abos',
+    admin_search_ph: 'Name oder E-Mail suchen',
+    admin_no_results: 'Keine Ergebnisse',
+    admin_reg: 'Registrierung',
+    admin_lang_cur: 'Sprache · Währung',
+    word_subscription_one: 'Abo',
+    word_subscription_other: 'Abos',
+    word_user_one: 'Nutzer',
+    word_user_other: 'Nutzer',
     help_intro: 'So funktioniert AboKlar, Schritt für Schritt.',
     help_subs_title: '📋 Abos',
     help_subs_steps: [
@@ -659,6 +697,25 @@ const I18N = {
     admin_ref_amount: 'réf.',
     admin_limit_amount: 'limite',
     admin_est_total: 'estimation',
+    admin_strip_users: 'Utilisateurs',
+    admin_strip_withdata: 'Avec données',
+    admin_strip_active30: 'Actifs 30j',
+    admin_no_category: 'Aucune catégorie',
+    admin_growth_empty: 'Aucune inscription ces 8 dernières semaines',
+    admin_see_more: 'Voir plus',
+    admin_see_less: 'Voir moins',
+    admin_filter_all: 'Tous',
+    admin_filter_admin: 'Admin',
+    admin_sort_recent: 'Plus récents',
+    admin_sort_subs: "Plus d'abonnements",
+    admin_search_ph: 'Rechercher nom ou e-mail',
+    admin_no_results: 'Aucun résultat',
+    admin_reg: 'Inscription',
+    admin_lang_cur: 'Langue · Devise',
+    word_subscription_one: 'abonnement',
+    word_subscription_other: 'abonnements',
+    word_user_one: 'utilisateur',
+    word_user_other: 'utilisateurs',
     help_intro: 'Comment fonctionne AboKlar, étape par étape.',
     help_subs_title: '📋 Abonnements',
     help_subs_steps: [
@@ -882,6 +939,25 @@ const I18N = {
     admin_ref_amount: 'rif.',
     admin_limit_amount: 'limite',
     admin_est_total: 'stima',
+    admin_strip_users: 'Utenti',
+    admin_strip_withdata: 'Con dati',
+    admin_strip_active30: 'Attivi 30g',
+    admin_no_category: 'Nessuna categoria',
+    admin_growth_empty: 'Nessuna registrazione nelle ultime 8 settimane',
+    admin_see_more: 'Vedi di più',
+    admin_see_less: 'Vedi meno',
+    admin_filter_all: 'Tutti',
+    admin_filter_admin: 'Admin',
+    admin_sort_recent: 'Più recenti',
+    admin_sort_subs: 'Più abbonamenti',
+    admin_search_ph: 'Cerca nome o email',
+    admin_no_results: 'Nessun risultato',
+    admin_reg: 'Registrazione',
+    admin_lang_cur: 'Lingua · Valuta',
+    word_subscription_one: 'abbonamento',
+    word_subscription_other: 'abbonamenti',
+    word_user_one: 'utente',
+    word_user_other: 'utenti',
     help_intro: 'Come funziona AboKlar, passo dopo passo.',
     help_subs_title: '📋 Abbonamenti',
     help_subs_steps: [
@@ -1105,6 +1181,25 @@ const I18N = {
     admin_ref_amount: 'ref.',
     admin_limit_amount: 'limit',
     admin_est_total: 'estimate',
+    admin_strip_users: 'Users',
+    admin_strip_withdata: 'With data',
+    admin_strip_active30: 'Active 30d',
+    admin_no_category: 'No category',
+    admin_growth_empty: 'No signups in the last 8 weeks',
+    admin_see_more: 'See more',
+    admin_see_less: 'See less',
+    admin_filter_all: 'All',
+    admin_filter_admin: 'Admin',
+    admin_sort_recent: 'Most recent',
+    admin_sort_subs: 'Most subscriptions',
+    admin_search_ph: 'Search name or email',
+    admin_no_results: 'No results',
+    admin_reg: 'Signed up',
+    admin_lang_cur: 'Language · Currency',
+    word_subscription_one: 'subscription',
+    word_subscription_other: 'subscriptions',
+    word_user_one: 'user',
+    word_user_other: 'users',
     help_intro: 'How AboKlar works, step by step.',
     help_subs_title: '📋 Subscriptions',
     help_subs_steps: [
@@ -3117,24 +3212,87 @@ async function renderAdminSupport() {
 function setAdminTab(tab) { ADMIN_TAB = tab; renderAdminSupport(); }
 
 let ADMIN_STATS_UPDATED_AT = null;
+let ADMIN_STATS_CACHE = null;     // { s, ins } do último fetch bem sucedido — filtros/secções nunca voltam a chamar as RPCs
+let ADMIN_SECTIONS = null;        // carregado via loadAdminSections()
+let ADMIN_USER_SEARCH = '';
+let ADMIN_USER_FILTER = 'all';    // 'all' | 'withdata' | 'nodata' | 'admin'
+let ADMIN_USER_SORT = 'recent';   // 'recent' | 'subs'
+let USER_CARD_EXPANDED = {};      // id -> true quando os badges grandes estão visíveis
+let ADMIN_USAGE_EXPANDED = { categories: false, names: false, cycles: false };
+
+const ADMIN_SECTIONS_KEY = 'aboklar_admin_sections';
+const ADMIN_SECTIONS_DEFAULT = { activation: true, growth: false, usage: false, support: false, users: true };
+
+function loadAdminSections() {
+  try {
+    const raw = localStorage.getItem(ADMIN_SECTIONS_KEY);
+    if (!raw) return { ...ADMIN_SECTIONS_DEFAULT };
+    return { ...ADMIN_SECTIONS_DEFAULT, ...JSON.parse(raw) };
+  } catch (_e) { return { ...ADMIN_SECTIONS_DEFAULT }; }
+}
+function saveAdminSections(sections) {
+  try { localStorage.setItem(ADMIN_SECTIONS_KEY, JSON.stringify(sections)); } catch (_e) {}
+}
+function toggleAdminSection(key) {
+  if (!ADMIN_SECTIONS) ADMIN_SECTIONS = loadAdminSections();
+  ADMIN_SECTIONS[key] = !ADMIN_SECTIONS[key];
+  saveAdminSections(ADMIN_SECTIONS);
+  renderAdminStatsBox();
+}
+function toggleUserCardExpanded(id) { USER_CARD_EXPANDED[id] = !USER_CARD_EXPANDED[id]; renderAdminStatsBox(); }
+function toggleUsageExpanded(key) { ADMIN_USAGE_EXPANDED[key] = !ADMIN_USAGE_EXPANDED[key]; renderAdminStatsBox(); }
+function setAdminUserFilter(f) { ADMIN_USER_FILTER = f; renderAdminStatsBox(); }
+function setAdminUserSort(s) { ADMIN_USER_SORT = s; renderAdminStatsBox(); }
+function setAdminUserSearch(v) { ADMIN_USER_SEARCH = v; renderAdminStatsBox({ refocusSearch: true }); }
 
 function fmtHHMM(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function plural(n, one, other) { return Number(n) === 1 ? one : other; }
+function catLabel(c) { return (c && c !== '—') ? escapeHtml(c) : t('admin_no_category'); }
+function cycleLabel(c) { return c === 'yearly' ? t('yearly') : c === 'monthly' ? t('monthly') : (c ? escapeHtml(String(c)) : '—'); }
+function badgeCell(icon, val, label) {
+  return `<div style="display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:7px 10px">
+    <span style="font-size:1rem">${icon}</span>
+    <div>
+      <div style="font-weight:700;font-size:.95rem;line-height:1.2">${val}</div>
+      <div style="font-size:.68rem;color:var(--muted)">${label}</div>
+    </div>
+  </div>`;
+}
+function sectionHeader(key, title, open) {
+  return `<div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:${open ? '8px' : '0'};cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="toggleAdminSection('${key}')">
+    <span>${title}</span><span>${open ? '▾' : '▸'}</span>
+  </div>`;
+}
+function limitedList(items, key, renderItem) {
+  const arr = items || [];
+  const expanded = ADMIN_USAGE_EXPANDED[key];
+  const shown = expanded ? arr : arr.slice(0, 5);
+  const body = shown.length ? shown.map(renderItem).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_data')}</p>`;
+  const moreBtn = arr.length > 5
+    ? `<button class="btn-secondary" style="width:100%;margin-top:6px;padding:6px;font-size:.75rem;min-width:unset" onclick="toggleUsageExpanded('${key}')">${expanded ? t('admin_see_less') : t('admin_see_more')}</button>`
+    : '';
+  return body + moreBtn;
+}
 
 function renderInsightsHtml(ins) {
+  const sec = ADMIN_SECTIONS;
   const usersTotal = ins.users_total || 0;
   const usersWithData = ins.users_with_data || 0;
   const usersActive30d = ins.users_active_30d || 0;
   const usersWithoutData = Math.max(usersTotal - usersWithData, 0);
   const pct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
 
+  const activationOpen = sec.activation;
   const activation = `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_activation')}</div>
+      ${sectionHeader('activation', t('admin_activation'), activationOpen)}
+      ${activationOpen ? `
       <div style="margin-bottom:6px">${usersWithData} ${t('admin_of')} ${usersTotal} ${t('admin_users_with_data')} (${pct(usersWithData, usersTotal)}%)</div>
       <div>${usersActive30d} ${t('admin_active_30d')} (${pct(usersActive30d, usersTotal)}%)</div>
-      ${usersWithoutData > 0 ? `<div class="muted" style="margin-top:8px;color:var(--err)">⚠️ ${usersWithoutData} ${t('admin_users_no_data_warn')}</div>` : ''}
+      ${usersWithoutData > 0 ? `<div class="muted" style="margin-top:8px;color:var(--acc)">⚠️ ${usersWithoutData} ${t('admin_users_no_data_warn')}</div>` : ''}` : ''}
     </div>`;
 
+  const growthOpen = sec.growth;
   const weekly = ins.weekly_signups || [];
   const maxWeek = Math.max(1, ...weekly.map(w => Number(w.count) || 0));
   const growthBars = weekly.length ? weekly.map(w => `
@@ -3144,39 +3302,145 @@ function renderInsightsHtml(ins) {
         <div style="width:${Math.round(((Number(w.count) || 0) / maxWeek) * 100)}%;background:var(--acc);height:100%"></div>
       </div>
       <span style="font-size:.7rem;width:24px;text-align:right;flex-shrink:0">${Number(w.count) || 0}</span>
-    </div>`).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_data')}</p>`;
-
+    </div>`).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_growth_empty')}</p>`;
   const growth = `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_growth')}</div>
-      ${growthBars}
+      ${sectionHeader('growth', t('admin_growth'), growthOpen)}
+      ${growthOpen ? growthBars : ''}
     </div>`;
 
-  const miniList = (items, render) => (items && items.length) ? items.map(render).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_no_data')}</p>`;
+  const usageOpen = sec.usage;
   const usage = `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_usage')}</div>
+      ${sectionHeader('usage', t('admin_usage'), usageOpen)}
+      ${usageOpen ? `
       <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">${t('admin_top_categories')}</div>
-      ${miniList(ins.top_categories, c => `<div class="detail-row"><span>${escapeHtml(c.category || '—')}</span><b>${Number(c.count) || 0}</b></div>`)}
+      ${limitedList(ins.top_categories, 'categories', c => `<div class="detail-row"><span>${catLabel(c.category)}</span><b>${Number(c.count) || 0}</b></div>`)}
       <div style="font-size:.72rem;color:var(--muted);margin:10px 0 4px">${t('admin_top_names')}</div>
-      ${miniList(ins.top_names, n => `<div class="detail-row"><span>${escapeHtml(n.name || '—')}</span><b>${Number(n.count) || 0} · ${Number(n.users) || 0} ${t('admin_distinct_users')}</b></div>`)}
+      ${limitedList(ins.top_names, 'names', n => `<div class="detail-row"><span>${escapeHtml(n.name || '—')}</span><b>${Number(n.count) || 0} ${plural(n.count, t('word_subscription_one'), t('word_subscription_other'))} · ${Number(n.users) || 0} ${plural(n.users, t('word_user_one'), t('word_user_other'))}</b></div>`)}
       <div style="font-size:.72rem;color:var(--muted);margin:10px 0 4px">${t('admin_by_cycle')}</div>
-      ${miniList(ins.by_cycle, c => `<div class="detail-row"><span>${escapeHtml(c.cycle || '—')}</span><b>${Number(c.count) || 0}</b></div>`)}
+      ${limitedList(ins.by_cycle, 'cycles', c => `<div class="detail-row"><span>${cycleLabel(c.cycle)}</span><b>${Number(c.count) || 0}</b></div>`)}` : ''}
     </div>`;
 
+  const supportOpen = sec.support;
   const support = `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      <div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${t('admin_support_14d')}</div>
-      ${miniList(ins.support_daily, d => `<div class="detail-row"><span>${escapeHtml(String(d.day ?? '—'))}</span><b>${Number(d.questions) || 0} ${t('admin_questions')} · ${Number(d.users) || 0} ${t('admin_distinct_users')}</b></div>`)}
+      ${sectionHeader('support', t('admin_support_14d'), supportOpen)}
+      ${supportOpen ? limitedList(ins.support_daily, 'support', d => `<div class="detail-row"><span>${escapeHtml(String(d.day ?? '—'))}</span><b>${Number(d.questions) || 0} ${t('admin_questions')} · ${Number(d.users) || 0} ${plural(d.users, t('word_user_one'), t('word_user_other'))}</b></div>`) : ''}
     </div>`;
 
   return activation + growth + usage + support;
+}
+
+function renderAdminTopStrip(s, ins) {
+  const ok = !ins.__error;
+  const items = [
+    [s.total_users || 0, t('admin_strip_users')],
+    [ok ? (ins.users_with_data || 0) : '—', t('admin_strip_withdata')],
+    [ok ? (ins.users_active_30d || 0) : '—', t('admin_strip_active30')],
+    [s.total_subs || 0, t('subs')]
+  ];
+  return `<div class="card" style="display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px;border-radius:14px;overflow:hidden">
+    ${items.map(([v, l]) => `<div style="text-align:center;padding:10px 4px">
+      <div style="font-size:1.2rem;font-weight:700;color:var(--acc);line-height:1">${v}</div>
+      <div style="font-size:.6rem;color:var(--muted);margin-top:3px;line-height:1.15">${l}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderUsersSectionHtml(s) {
+  const open = ADMIN_SECTIONS.users;
+  const allUsers = s.users || [];
+  const q = ADMIN_USER_SEARCH.trim().toLowerCase();
+  let filtered = allUsers.filter(u => {
+    if (q && !(String(u.display_name || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q))) return false;
+    const hasData = (u.sub_count || 0) > 0 || (u.bill_count || 0) > 0;
+    if (ADMIN_USER_FILTER === 'withdata' && !hasData) return false;
+    if (ADMIN_USER_FILTER === 'nodata' && hasData) return false;
+    if (ADMIN_USER_FILTER === 'admin' && !u.is_admin) return false;
+    return true;
+  });
+  filtered = [...filtered].sort((a, b) => ADMIN_USER_SORT === 'subs'
+    ? (b.sub_count || 0) - (a.sub_count || 0)
+    : (b.created_at || '').localeCompare(a.created_at || ''));
+
+  const chips = [['all', t('admin_filter_all')], ['withdata', t('admin_users_with_data')], ['nodata', t('admin_users_no_data_warn')], ['admin', t('admin_filter_admin')]];
+
+  const compactCard = u => {
+    const expanded = !!USER_CARD_EXPANDED[u.id];
+    const counts = `${u.sub_count || 0} ${t('subs')} · ${u.bill_count || 0} ${t('bills')}`;
+    const bigBadges = expanded ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
+        ${badgeCell('📅', u.created_at ? new Date(u.created_at).toLocaleDateString('pt-PT') : '—', t('admin_reg'))}
+        ${badgeCell('🌐', (u.language || '?').toUpperCase() + ' · ' + (u.currency || '?'), t('admin_lang_cur'))}
+      </div>` : '';
+    return `
+      <div class="card" style="padding:14px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="toggleUserCardExpanded('${u.id}')">
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:#000;flex-shrink:0">${escapeHtml((u.display_name || '?')[0].toUpperCase())}</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:600;font-size:.9rem">${escapeHtml(u.display_name || '—')}${u.is_admin ? ' 👑' : ''}</div>
+            <div style="font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(u.email || '—')} · ${counts}</div>
+          </div>
+          <span style="color:var(--muted);flex-shrink:0">${expanded ? '▾' : '▸'}</span>
+        </div>
+        ${bigBadges}
+        ${u.id ? `
+        <button class="btn-secondary" id="detail-btn-${u.id}" style="width:100%;margin-top:10px" onclick="toggleUserDetail('${u.id}')">${t('admin_detail_btn')}</button>
+        <div id="detail-${u.id}" style="display:none;margin-top:10px"></div>` : ''}
+      </div>`;
+  };
+
+  const body = !open ? '' : `
+    <input id="admin-user-search" type="text" placeholder="${t('admin_search_ph')}" value="${escapeHtml(ADMIN_USER_SEARCH)}" oninput="setAdminUserSearch(this.value)" style="margin-bottom:8px">
+    <div class="seg" style="flex-wrap:wrap;margin-bottom:8px">
+      ${chips.map(([k, l]) => `<button class="seg-btn${ADMIN_USER_FILTER === k ? ' on' : ''}" onclick="setAdminUserFilter('${k}')">${l}</button>`).join('')}
+    </div>
+    <div class="seg" style="margin-bottom:10px">
+      <button class="seg-btn${ADMIN_USER_SORT === 'recent' ? ' on' : ''}" onclick="setAdminUserSort('recent')">${t('admin_sort_recent')}</button>
+      <button class="seg-btn${ADMIN_USER_SORT === 'subs' ? ' on' : ''}" onclick="setAdminUserSort('subs')">${t('admin_sort_subs')}</button>
+    </div>
+    ${filtered.length ? filtered.map(compactCard).join('') : `<p class="muted">${t('admin_no_results')}</p>`}`;
+
+  return `<div class="card" style="padding:14px;margin-bottom:12px">
+    ${sectionHeader('users', `${t('admin_strip_users')} (${allUsers.length})`, open)}
+    ${body}
+  </div>`;
+}
+
+function renderAdminStatsBox(opts) {
+  opts = opts || {};
+  const box = document.getElementById('admin-content');
+  if (!box || !ADMIN_STATS_CACHE) return;
+  const { s, ins } = ADMIN_STATS_CACHE;
+  const insightsHtml = ins.__error
+    ? `<p class="muted" style="color:var(--err)">Erro: ${escapeHtml(ins.__error)}</p>`
+    : renderInsightsHtml(ins);
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:.7rem;color:var(--muted)">${t('admin_updated_at')} ${fmtHHMM(ADMIN_STATS_UPDATED_AT)}</span>
+      <button class="btn-secondary" style="padding:6px 12px;font-size:.8rem;min-width:unset;margin:0" onclick="loadAdminStats()">🔄 ${t('admin_refresh')}</button>
+    </div>
+    ${renderAdminTopStrip(s, ins)}
+    <div class="seg" style="flex-wrap:wrap;margin-bottom:12px">
+      ${[['activation', t('admin_activation')], ['growth', t('admin_growth')], ['usage', t('admin_usage')], ['support', t('admin_support_14d')], ['users', t('admin_strip_users')]]
+        .map(([k, l]) => `<button class="seg-btn${ADMIN_SECTIONS[k] ? ' on' : ''}" onclick="toggleAdminSection('${k}')">${l}</button>`).join('')}
+    </div>
+    ${renderUsersSectionHtml(s)}
+    ${insightsHtml}
+  `;
+  if (opts.refocusSearch) {
+    const inp = document.getElementById('admin-user-search');
+    if (inp) { inp.focus(); const L = inp.value.length; inp.setSelectionRange(L, L); }
+  }
 }
 
 async function loadAdminStats() {
   const box = document.getElementById('admin-content');
   if (!box) return;
   box.innerHTML = `<p class="muted">${t('admin_loading')}</p>`;
+  if (!ADMIN_SECTIONS) ADMIN_SECTIONS = loadAdminSections();
   const [statsRes, usersRes, insightsRes] = await Promise.all([
     sb.rpc('get_admin_stats'),
     sb.rpc('get_user_list'),
@@ -3187,62 +3451,10 @@ async function loadAdminStats() {
     return;
   }
   const s = { ...statsRes.data, users: (usersRes.data || []).sort((a,b) => (b.is_admin||0)-(a.is_admin||0) || (a.created_at||'z').localeCompare(b.created_at||'z')) };
-  const badge = (icon, val, label) => `
-    <div style="display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:7px 10px">
-      <span style="font-size:1rem">${icon}</span>
-      <div>
-        <div style="font-weight:700;font-size:.95rem;line-height:1.2">${val}</div>
-        <div style="font-size:.68rem;color:var(--muted)">${label}</div>
-      </div>
-    </div>`;
-  const userCard = u => `
-    <div class="card" style="padding:16px;margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-        <div style="width:38px;height:38px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#000;flex-shrink:0">${escapeHtml((u.display_name || '?')[0].toUpperCase())}</div>
-        <div style="min-width:0">
-          <div style="font-weight:600;font-size:.95rem">${escapeHtml(u.display_name || '—')}</div>
-          <div style="font-size:.78rem;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.email || '—')}</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        ${badge('📅', u.created_at ? new Date(u.created_at).toLocaleDateString('pt-PT') : '—', 'Registo')}
-        ${badge('🌐', (u.language || '?').toUpperCase() + ' · ' + (u.currency || '?'), 'Idioma · Moeda')}
-        ${badge('📋', u.sub_count || 0, 'Subscrições')}
-        ${badge('🧾', u.bill_count || 0, 'Faturas')}
-      </div>
-      ${u.id ? `
-      <button class="btn-secondary" id="detail-btn-${u.id}" style="width:100%;margin-top:10px" onclick="toggleUserDetail('${u.id}')">${t('admin_detail_btn')}</button>
-      <div id="detail-${u.id}" style="display:none;margin-top:10px"></div>` : ''}
-    </div>`;
-  const statBlock = (icon, val, label) => `
-    <div style="text-align:center;padding:12px 8px">
-      <div style="font-size:1.5rem;font-weight:700;color:var(--acc);line-height:1">${val}</div>
-      <div style="font-size:.65rem;color:var(--muted);margin-top:4px">${icon} ${label}</div>
-    </div>`;
-  const insightsHtml = insightsRes.error
-    ? `<p class="muted" style="color:var(--err)">Erro: ${escapeHtml(insightsRes.error.message || 'sem dados')}</p>`
-    : renderInsightsHtml(insightsRes.data || {});
-
+  const ins = insightsRes.error ? { __error: insightsRes.error.message || 'sem dados' } : (insightsRes.data || {});
+  ADMIN_STATS_CACHE = { s, ins };
   ADMIN_STATS_UPDATED_AT = new Date();
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <span style="font-size:.7rem;color:var(--muted)">${t('admin_updated_at')} ${fmtHHMM(ADMIN_STATS_UPDATED_AT)}</span>
-      <button class="btn-secondary" style="padding:6px 12px;font-size:.8rem;min-width:unset;margin:0" onclick="loadAdminStats()">🔄 ${t('admin_refresh')}</button>
-    </div>
-    ${insightsHtml}
-    <div style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Utilizadores</div>
-    ${s.users && s.users.length ? s.users.map(userCard).join('') : '<p class="muted">—</p>'}
-    <div style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 10px">Totais</div>
-    <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:8px;border-radius:14px;overflow:hidden">
-      ${statBlock('👤', s.total_users, 'Utilizadores')}
-      ${statBlock('📋', s.total_subs, 'Subscrições')}
-      ${statBlock('🧾', s.total_bills, 'Faturas')}
-    </div>
-    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden">
-      ${statBlock('🆕', s.new_7d, 'Novos 7 dias')}
-      ${statBlock('📅', s.new_30d, 'Novos 30 dias')}
-    </div>
-  `;
+  renderAdminStatsBox();
 }
 
 // Formata com 2 casas e separador de milhares (apóstrofo, convenção suíça — a app é aboklar.ch).
@@ -3267,7 +3479,7 @@ function renderUserDetailHtml(data) {
       <div class="row-card" style="padding:10px 12px">
         <div class="row-main">
           <span class="row-name"><span class="dot ${s.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(s.name || '?')}</span>
-          <span class="row-cat">${[escapeHtml(s.category || ''), cycle, s.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(s.created_at)}</span>
+          <span class="row-cat">${[catLabel(s.category), cycle, s.active ? t('active_lbl') : t('inactive_lbl')].join(' · ')}${addedOn(s.created_at)}</span>
           <span class="row-cat">${valueTxt}</span>
           <span class="row-cat">${nr ? `${fmtDate(nr.date)} (${t('in_days')} ${nr.days}d)` : '—'}</span>
         </div>
@@ -3283,7 +3495,7 @@ function renderUserDetailHtml(data) {
       <div class="row-card" style="padding:10px 12px">
         <div class="row-main">
           <span class="row-name"><span class="dot ${b.active ? 'dot-on' : 'dot-off'}"></span>${escapeHtml(b.name || '?')}</span>
-          <span class="row-cat">${[escapeHtml(b.category || ''), per, b.active ? t('active_lbl') : t('inactive_lbl')].filter(Boolean).join(' · ')}${addedOn(b.created_at)}</span>
+          <span class="row-cat">${[catLabel(b.category), per, b.active ? t('active_lbl') : t('inactive_lbl')].join(' · ')}${addedOn(b.created_at)}</span>
           <span class="row-cat">${refTxt}${limitTxt}</span>
           <span class="row-cat">${nd ? `${fmtDate(nd.date)} (${t('in_days')} ${nd.days}d)` : '—'}</span>
         </div>
