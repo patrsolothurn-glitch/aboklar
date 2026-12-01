@@ -1,5 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-const C={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-cron-secret','Access-Control-Allow-Methods':'POST, GET, OPTIONS'}
+const C={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-cron-secret','Access-Control-Allow-Methods':'POST, GET, DELETE, OPTIONS'}
 const MODELO_PRIMARIO='openai/gpt-oss-20b'
 const MODELO_FALLBACK='openai/gpt-oss-120b'
 function pedirGroq(KEY,msg,modelo){
