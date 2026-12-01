@@ -1,4 +1,4 @@
-// AboKlar — build 79 — 2026-11-30T21:50:59.153Z
+// AboKlar — build 80 — 2026-12-01T05:17:40.900Z
 
 // ===== 00-config.js =====
 // Config Supabase (anon key é pública por design; segurança vem do RLS)
@@ -214,6 +214,9 @@ const I18N = {
     admin_limit_amount: 'limite',
     admin_est_total: 'estimativa',
     admin_strip_users: 'Utilizadores',
+    admin_panel_title: 'Painel Admin',
+    admin_subs_short: 'subs',
+    admin_bills_short: 'faturas',
     admin_strip_withdata: 'Com dados',
     admin_strip_active30: 'Ativos 30d',
     admin_no_category: 'Sem categoria',
@@ -456,6 +459,9 @@ const I18N = {
     admin_limit_amount: 'Limit',
     admin_est_total: 'Schätzung',
     admin_strip_users: 'Nutzer',
+    admin_panel_title: 'Admin-Panel',
+    admin_subs_short: 'Abos',
+    admin_bills_short: 'Rechnungen',
     admin_strip_withdata: 'Mit Daten',
     admin_strip_active30: 'Aktiv 30T',
     admin_no_category: 'Keine Kategorie',
@@ -698,6 +704,9 @@ const I18N = {
     admin_limit_amount: 'limite',
     admin_est_total: 'estimation',
     admin_strip_users: 'Utilisateurs',
+    admin_panel_title: 'Panneau Admin',
+    admin_subs_short: 'abos',
+    admin_bills_short: 'factures',
     admin_strip_withdata: 'Avec données',
     admin_strip_active30: 'Actifs 30j',
     admin_no_category: 'Aucune catégorie',
@@ -940,6 +949,9 @@ const I18N = {
     admin_limit_amount: 'limite',
     admin_est_total: 'stima',
     admin_strip_users: 'Utenti',
+    admin_panel_title: 'Pannello Admin',
+    admin_subs_short: 'abb.',
+    admin_bills_short: 'fatture',
     admin_strip_withdata: 'Con dati',
     admin_strip_active30: 'Attivi 30g',
     admin_no_category: 'Nessuna categoria',
@@ -1182,6 +1194,9 @@ const I18N = {
     admin_limit_amount: 'limit',
     admin_est_total: 'estimate',
     admin_strip_users: 'Users',
+    admin_panel_title: 'Admin Panel',
+    admin_subs_short: 'subs',
+    admin_bills_short: 'bills',
     admin_strip_withdata: 'With data',
     admin_strip_active30: 'Active 30d',
     admin_no_category: 'No category',
@@ -3198,7 +3213,7 @@ let USER_DETAILS = {};      // id -> { subscriptions, bills } já recebido da RP
 let USER_DETAIL_OPEN = {};  // id -> true enquanto o detalhe está expandido
 
 async function renderAdminSupport() {
-  sectionShell(t('admin_support'), `
+  sectionShell(ADMIN_TAB === 'stats' ? t('admin_panel_title') : t('admin_support'), `
     <div class="seg" style="margin-bottom:14px">
       <button class="seg-btn${ADMIN_TAB === 'stats' ? ' on' : ''}" onclick="setAdminTab('stats')">📊 Stats</button>
       <button class="seg-btn${ADMIN_TAB === 'chats' ? ' on' : ''}" onclick="setAdminTab('chats')">${t('admin_support')}</button>
@@ -3258,10 +3273,8 @@ function badgeCell(icon, val, label) {
     </div>
   </div>`;
 }
-function sectionHeader(key, title, open) {
-  return `<div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:${open ? '8px' : '0'};cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="toggleAdminSection('${key}')">
-    <span>${title}</span><span>${open ? '▾' : '▸'}</span>
-  </div>`;
+function sectionLabel(title) {
+  return `<div style="font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">${title}</div>`;
 }
 function limitedList(items, key, renderItem) {
   const arr = items || [];
@@ -3282,17 +3295,14 @@ function renderInsightsHtml(ins) {
   const usersWithoutData = Math.max(usersTotal - usersWithData, 0);
   const pct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
 
-  const activationOpen = sec.activation;
-  const activation = `
+  const activation = !sec.activation ? '' : `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      ${sectionHeader('activation', t('admin_activation'), activationOpen)}
-      ${activationOpen ? `
+      ${sectionLabel(t('admin_activation'))}
       <div style="margin-bottom:6px">${usersWithData} ${t('admin_of')} ${usersTotal} ${t('admin_users_with_data')} (${pct(usersWithData, usersTotal)}%)</div>
       <div>${usersActive30d} ${t('admin_active_30d')} (${pct(usersActive30d, usersTotal)}%)</div>
-      ${usersWithoutData > 0 ? `<div class="muted" style="margin-top:8px;color:var(--acc)">⚠️ ${usersWithoutData} ${t('admin_users_no_data_warn')}</div>` : ''}` : ''}
+      ${usersWithoutData > 0 ? `<div class="muted" style="margin-top:8px;color:var(--acc)">⚠️ ${usersWithoutData} ${t('admin_users_no_data_warn')}</div>` : ''}
     </div>`;
 
-  const growthOpen = sec.growth;
   const weekly = ins.weekly_signups || [];
   const maxWeek = Math.max(1, ...weekly.map(w => Number(w.count) || 0));
   const growthBars = weekly.length ? weekly.map(w => `
@@ -3303,30 +3313,27 @@ function renderInsightsHtml(ins) {
       </div>
       <span style="font-size:.7rem;width:24px;text-align:right;flex-shrink:0">${Number(w.count) || 0}</span>
     </div>`).join('') : `<p class="muted" style="font-size:.8rem;margin:0">${t('admin_growth_empty')}</p>`;
-  const growth = `
+  const growth = !sec.growth ? '' : `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      ${sectionHeader('growth', t('admin_growth'), growthOpen)}
-      ${growthOpen ? growthBars : ''}
+      ${sectionLabel(t('admin_growth'))}
+      ${growthBars}
     </div>`;
 
-  const usageOpen = sec.usage;
-  const usage = `
+  const usage = !sec.usage ? '' : `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      ${sectionHeader('usage', t('admin_usage'), usageOpen)}
-      ${usageOpen ? `
+      ${sectionLabel(t('admin_usage'))}
       <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">${t('admin_top_categories')}</div>
       ${limitedList(ins.top_categories, 'categories', c => `<div class="detail-row"><span>${catLabel(c.category)}</span><b>${Number(c.count) || 0}</b></div>`)}
       <div style="font-size:.72rem;color:var(--muted);margin:10px 0 4px">${t('admin_top_names')}</div>
       ${limitedList(ins.top_names, 'names', n => `<div class="detail-row"><span>${escapeHtml(n.name || '—')}</span><b>${Number(n.count) || 0} ${plural(n.count, t('word_subscription_one'), t('word_subscription_other'))} · ${Number(n.users) || 0} ${plural(n.users, t('word_user_one'), t('word_user_other'))}</b></div>`)}
       <div style="font-size:.72rem;color:var(--muted);margin:10px 0 4px">${t('admin_by_cycle')}</div>
-      ${limitedList(ins.by_cycle, 'cycles', c => `<div class="detail-row"><span>${cycleLabel(c.cycle)}</span><b>${Number(c.count) || 0}</b></div>`)}` : ''}
+      ${limitedList(ins.by_cycle, 'cycles', c => `<div class="detail-row"><span>${cycleLabel(c.cycle)}</span><b>${Number(c.count) || 0}</b></div>`)}
     </div>`;
 
-  const supportOpen = sec.support;
-  const support = `
+  const support = !sec.support ? '' : `
     <div class="card" style="padding:14px;margin-bottom:12px">
-      ${sectionHeader('support', t('admin_support_14d'), supportOpen)}
-      ${supportOpen ? limitedList(ins.support_daily, 'support', d => `<div class="detail-row"><span>${escapeHtml(String(d.day ?? '—'))}</span><b>${Number(d.questions) || 0} ${t('admin_questions')} · ${Number(d.users) || 0} ${plural(d.users, t('word_user_one'), t('word_user_other'))}</b></div>`) : ''}
+      ${sectionLabel(t('admin_support_14d'))}
+      ${limitedList(ins.support_daily, 'support', d => `<div class="detail-row"><span>${escapeHtml(String(d.day ?? '—'))}</span><b>${Number(d.questions) || 0} ${t('admin_questions')} · ${Number(d.users) || 0} ${plural(d.users, t('word_user_one'), t('word_user_other'))}</b></div>`)}
     </div>`;
 
   return activation + growth + usage + support;
@@ -3349,7 +3356,7 @@ function renderAdminTopStrip(s, ins) {
 }
 
 function renderUsersSectionHtml(s) {
-  const open = ADMIN_SECTIONS.users;
+  if (!ADMIN_SECTIONS.users) return '';
   const allUsers = s.users || [];
   const q = ADMIN_USER_SEARCH.trim().toLowerCase();
   let filtered = allUsers.filter(u => {
@@ -3368,7 +3375,7 @@ function renderUsersSectionHtml(s) {
 
   const compactCard = u => {
     const expanded = !!USER_CARD_EXPANDED[u.id];
-    const counts = `${u.sub_count || 0} ${t('subs')} · ${u.bill_count || 0} ${t('bills')}`;
+    const countsShort = `${u.sub_count || 0} ${t('admin_subs_short')} · ${u.bill_count || 0} ${t('admin_bills_short')}`;
     const bigBadges = expanded ? `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
         ${badgeCell('📅', u.created_at ? new Date(u.created_at).toLocaleDateString('pt-PT') : '—', t('admin_reg'))}
@@ -3379,8 +3386,9 @@ function renderUsersSectionHtml(s) {
         <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="toggleUserCardExpanded('${u.id}')">
           <div style="width:34px;height:34px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:#000;flex-shrink:0">${escapeHtml((u.display_name || '?')[0].toUpperCase())}</div>
           <div style="min-width:0;flex:1">
-            <div style="font-weight:600;font-size:.9rem">${escapeHtml(u.display_name || '—')}${u.is_admin ? ' 👑' : ''}</div>
-            <div style="font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(u.email || '—')} · ${counts}</div>
+            <div style="font-weight:600;font-size:.9rem;overflow-wrap:break-word;word-break:break-word">${escapeHtml(u.display_name || '—')}${u.is_admin ? ' 👑' : ''}</div>
+            <div style="font-size:.72rem;color:var(--muted);overflow-wrap:break-word;word-break:break-word">${escapeHtml(u.email || '—')}</div>
+            <div style="font-size:.7rem;color:var(--muted);margin-top:2px">${countsShort}</div>
           </div>
           <span style="color:var(--muted);flex-shrink:0">${expanded ? '▾' : '▸'}</span>
         </div>
@@ -3391,20 +3399,17 @@ function renderUsersSectionHtml(s) {
       </div>`;
   };
 
-  const body = !open ? '' : `
+  return `<div class="card" style="padding:14px;margin-bottom:12px">
+    ${sectionLabel(`${t('admin_strip_users')} (${allUsers.length})`)}
     <input id="admin-user-search" type="text" placeholder="${t('admin_search_ph')}" value="${escapeHtml(ADMIN_USER_SEARCH)}" oninput="setAdminUserSearch(this.value)" style="margin-bottom:8px">
-    <div class="seg" style="flex-wrap:wrap;margin-bottom:8px">
-      ${chips.map(([k, l]) => `<button class="seg-btn${ADMIN_USER_FILTER === k ? ' on' : ''}" onclick="setAdminUserFilter('${k}')">${l}</button>`).join('')}
+    <div class="seg" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px">
+      ${chips.map(([k, l]) => `<button class="seg-btn${ADMIN_USER_FILTER === k ? ' on' : ''}" style="flex-shrink:0;white-space:nowrap" onclick="setAdminUserFilter('${k}')">${l}</button>`).join('')}
     </div>
     <div class="seg" style="margin-bottom:10px">
       <button class="seg-btn${ADMIN_USER_SORT === 'recent' ? ' on' : ''}" onclick="setAdminUserSort('recent')">${t('admin_sort_recent')}</button>
       <button class="seg-btn${ADMIN_USER_SORT === 'subs' ? ' on' : ''}" onclick="setAdminUserSort('subs')">${t('admin_sort_subs')}</button>
     </div>
-    ${filtered.length ? filtered.map(compactCard).join('') : `<p class="muted">${t('admin_no_results')}</p>`}`;
-
-  return `<div class="card" style="padding:14px;margin-bottom:12px">
-    ${sectionHeader('users', `${t('admin_strip_users')} (${allUsers.length})`, open)}
-    ${body}
+    ${filtered.length ? filtered.map(compactCard).join('') : `<p class="muted">${t('admin_no_results')}</p>`}
   </div>`;
 }
 
