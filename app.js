@@ -1,4 +1,4 @@
-// AboKlar — build 80 — 2026-12-01T05:17:40.900Z
+// AboKlar — build 81 — 2026-12-01T05:19:21.167Z
 
 // ===== 00-config.js =====
 // Config Supabase (anon key é pública por design; segurança vem do RLS)
@@ -186,6 +186,8 @@ const I18N = {
     admin_unread: 'Não lidas',
     admin_all: 'Todas',
     mark_read: 'Marcar como lida',
+    admin_delete_btn: 'Apagar',
+    admin_delete_confirm: 'Apagar esta conversa? Não se pode desfazer.',
     admin_detail_btn: 'Ver detalhe',
     admin_detail_hide: 'Esconder detalhe',
     admin_loading: 'A carregar…',
@@ -431,6 +433,8 @@ const I18N = {
     admin_unread: 'Ungelesen',
     admin_all: 'Alle',
     mark_read: 'Als gelesen markieren',
+    admin_delete_btn: 'Löschen',
+    admin_delete_confirm: 'Diese Unterhaltung löschen? Kann nicht rückgängig gemacht werden.',
     admin_detail_btn: 'Details anzeigen',
     admin_detail_hide: 'Details ausblenden',
     admin_loading: 'Wird geladen…',
@@ -676,6 +680,8 @@ const I18N = {
     admin_unread: 'Non lus',
     admin_all: 'Tous',
     mark_read: 'Marquer comme lu',
+    admin_delete_btn: 'Supprimer',
+    admin_delete_confirm: 'Supprimer cette conversation ? Impossible à annuler.',
     admin_detail_btn: 'Voir le détail',
     admin_detail_hide: 'Masquer le détail',
     admin_loading: 'Chargement…',
@@ -921,6 +927,8 @@ const I18N = {
     admin_unread: 'Non letti',
     admin_all: 'Tutti',
     mark_read: 'Segna come letto',
+    admin_delete_btn: 'Elimina',
+    admin_delete_confirm: 'Eliminare questa conversazione? Non si può annullare.',
     admin_detail_btn: 'Vedi dettaglio',
     admin_detail_hide: 'Nascondi dettaglio',
     admin_loading: 'Caricamento…',
@@ -1166,6 +1174,8 @@ const I18N = {
     admin_unread: 'Unread',
     admin_all: 'All',
     mark_read: 'Mark as read',
+    admin_delete_btn: 'Delete',
+    admin_delete_confirm: 'Delete this conversation? This cannot be undone.',
     admin_detail_btn: 'View details',
     admin_detail_hide: 'Hide details',
     admin_loading: 'Loading…',
@@ -3599,13 +3609,14 @@ async function loadAdminChats() {
     box.innerHTML = sessions.map(sess => `
       <div class="admin-sess" id="sess-${sess.session_id}">
         <div class="admin-sess-head">
-          <span class="row-name">${sess.display_name || sess.user_email || '?'}${!sess.admin_read ? ' 🔴' : ''}</span>
+          <span class="row-name">${escapeHtml(sess.display_name || sess.user_email || '?')}${!sess.admin_read ? ' 🔴' : ''}</span>
           <span class="row-cat">${fmtDate(sess.last_at)}</span>
         </div>
         <div class="admin-msgs">${sess.messages.map(m =>
           `<div class="chat-bubble ${m.role}">${mdToHtml(m.content)}</div>`
         ).join('')}</div>
         ${!sess.admin_read ? `<button class="btn-secondary" style="margin-top:8px" onclick="markRead('${sess.session_id}')">${t('mark_read')}</button>` : ''}
+        <button class="btn-danger" style="margin-top:8px" onclick="deleteSession('${sess.session_id}')">${t('admin_delete_btn')}</button>
       </div>
     `).join('');
   } catch (e) {
@@ -3628,5 +3639,27 @@ async function markRead(session_id) {
     return;
   }
   loadAdminChats();
+}
+
+async function deleteSession(session_id) {
+  if (!confirm(t('admin_delete_confirm'))) return;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch(`${SUPPORT_URL}?delete_session=${encodeURIComponent(session_id)}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${session ? session.access_token : ''}`
+      }
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || d.error) {
+      alert(`Erro ${d.code || res.status}: ${d.message || d.error || t('err_generic')}`);
+      return;
+    }
+    const el = document.getElementById('sess-' + session_id);
+    if (el) el.remove();
+  } catch (e) {
+    alert(t('err_generic'));
+  }
 }
 

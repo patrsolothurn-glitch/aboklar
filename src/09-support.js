@@ -500,13 +500,14 @@ async function loadAdminChats() {
     box.innerHTML = sessions.map(sess => `
       <div class="admin-sess" id="sess-${sess.session_id}">
         <div class="admin-sess-head">
-          <span class="row-name">${sess.display_name || sess.user_email || '?'}${!sess.admin_read ? ' 🔴' : ''}</span>
+          <span class="row-name">${escapeHtml(sess.display_name || sess.user_email || '?')}${!sess.admin_read ? ' 🔴' : ''}</span>
           <span class="row-cat">${fmtDate(sess.last_at)}</span>
         </div>
         <div class="admin-msgs">${sess.messages.map(m =>
           `<div class="chat-bubble ${m.role}">${mdToHtml(m.content)}</div>`
         ).join('')}</div>
         ${!sess.admin_read ? `<button class="btn-secondary" style="margin-top:8px" onclick="markRead('${sess.session_id}')">${t('mark_read')}</button>` : ''}
+        <button class="btn-danger" style="margin-top:8px" onclick="deleteSession('${sess.session_id}')">${t('admin_delete_btn')}</button>
       </div>
     `).join('');
   } catch (e) {
@@ -529,4 +530,26 @@ async function markRead(session_id) {
     return;
   }
   loadAdminChats();
+}
+
+async function deleteSession(session_id) {
+  if (!confirm(t('admin_delete_confirm'))) return;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch(`${SUPPORT_URL}?delete_session=${encodeURIComponent(session_id)}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${session ? session.access_token : ''}`
+      }
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || d.error) {
+      alert(`Erro ${d.code || res.status}: ${d.message || d.error || t('err_generic')}`);
+      return;
+    }
+    const el = document.getElementById('sess-' + session_id);
+    if (el) el.remove();
+  } catch (e) {
+    alert(t('err_generic'));
+  }
 }
